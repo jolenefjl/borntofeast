@@ -12,17 +12,17 @@ const listeners = new Set<() => void>();
 
 const labels = {
   en: {
-    title: "A quick cookie question",
-    message: "If you’re happy to, let me use Google Analytics cookies to see which recipes people visit. You can browse either way and change your choice in the footer.",
-    accept: "Allow analytics",
-    decline: "No thanks",
+    title: "We use cookies",
+    message: "With your permission, we use Google Analytics cookies to understand how visitors use the site and which recipes are most popular. You can change your choice at any time under Cookie settings in the footer.",
+    accept: "Accept analytics",
+    decline: "Reject analytics",
     settings: "Cookie settings",
   },
   no: {
-    title: "Et kjapt spørsmål om informasjonskapsler",
-    message: "Hvis det er greit for deg, bruker jeg informasjonskapsler fra Google Analytics for å se hvilke oppskrifter folk besøker. Du kan bruke siden uansett og endre valget ditt nederst på siden.",
-    accept: "Tillat analyse",
-    decline: "Nei takk",
+    title: "Vi bruker informasjonskapsler",
+    message: "Med ditt samtykke bruker vi informasjonskapsler fra Google Analytics for å forstå hvordan besøkende bruker nettstedet og hvilke oppskrifter som er mest populære. Du kan når som helst endre valget ditt under Innstillinger for informasjonskapsler nederst på siden.",
+    accept: "Godta analyse",
+    decline: "Avvis analyse",
     settings: "Innstillinger for informasjonskapsler",
   },
 };
@@ -93,7 +93,7 @@ export function AnalyticsConsent({locale}: {locale: Locale}) {
   }
 
   const showChoices = consent === null || settingsOpen;
-  const buttonClass = "min-h-11 border-2 border-[#240B36] px-4 py-2 font-bold";
+  const buttonClass = "min-h-11 border-2 border-[#240B36] bg-[#fff3c7] px-3 py-2 text-sm font-bold hover:bg-[#ffd447] focus-visible:outline-2 focus-visible:outline-offset-2";
 
   return (
     <>
@@ -116,8 +116,8 @@ export function AnalyticsConsent({locale}: {locale: Locale}) {
             {copy.title}
           </h2>
           <p className="mt-2 leading-snug">{copy.message}</p>
-          <div className="mt-4 flex flex-wrap gap-3">
-            <button type="button" className={buttonClass + " bg-[#ffd447]"} onClick={() => choose("accepted")}>
+          <div className="mt-4 grid grid-cols-2 gap-3">
+            <button type="button" className={buttonClass} onClick={() => choose("accepted")}>
               {copy.accept}
             </button>
             <button type="button" className={buttonClass} onClick={() => choose("declined")}>
