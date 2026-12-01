@@ -2,6 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import type {Metadata} from "next";
 
+import {recordPageLoad} from "@/analytics/recordPageLoad";
+
 import {richTextToPlainText, type RichTextValue} from "@/app/components/RichText";
 import {SiteHeader} from "@/app/components/SiteHeader";
 import {getSiteChrome} from "@/app/components/siteChrome";
@@ -293,6 +295,8 @@ export default async function RecipesPage({
       timeMatches(filters.time, recipe.totalTime)
     );
   });
+
+  await recordPageLoad("/" + locale + "/recipes");
 
   return (
     <main className="min-h-screen bg-[#fff3c7] text-[#240B36]">

@@ -2,6 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import type {Metadata} from "next";
 
+import {recordPageLoad} from "@/analytics/recordPageLoad";
+
 import {
   RichText,
   paragraphsToRichText,
@@ -174,6 +176,8 @@ export default async function AboutPage({
   const nextImage = aboutPage?.nextImage?.asset
     ? urlFor(aboutPage.nextImage).width(900).fit("max").url()
     : "https://images.unsplash.com/photo-1525755662778-989d0524087e?auto=format&fit=crop&w=1000&q=85";
+
+  await recordPageLoad("/" + locale + "/about");
 
   return (
     <main className="min-h-screen bg-[#fff3c7] text-[#240B36]">

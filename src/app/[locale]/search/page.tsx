@@ -1,5 +1,7 @@
 import type {Metadata} from "next";
 
+import {recordPageLoad} from "@/analytics/recordPageLoad";
+
 import {SiteHeader} from "@/app/components/SiteHeader";
 import {getSiteChrome} from "@/app/components/siteChrome";
 import {isLocale} from "@/i18n/config";
@@ -35,6 +37,8 @@ export default async function SearchPage({
   const dictionary = getDictionary(locale);
   const {search} = dictionary;
   const chrome = await getSiteChrome(locale, dictionary);
+
+  await recordPageLoad("/" + locale + "/search");
 
   return (
     <main className="min-h-screen bg-[#fff3c7] text-[#240B36]">

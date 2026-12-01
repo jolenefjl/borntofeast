@@ -2,6 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import type {Metadata} from "next";
 
+import {recordPageLoad} from "@/analytics/recordPageLoad";
+
 import {
   RichText,
   richTextToPlainText,
@@ -385,6 +387,8 @@ export default async function Home({
     settings?.homepageNewsletterButtonLabel,
     dictionary.homepage.newsletterButtonLabel,
   );
+
+  await recordPageLoad("/" + locale);
 
   return (
     <main className="min-h-screen bg-[#c7391f] text-[#240B36]">

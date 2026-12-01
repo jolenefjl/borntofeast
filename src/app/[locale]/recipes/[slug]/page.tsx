@@ -2,6 +2,8 @@ import Image from "next/image";
 import type {Metadata} from "next";
 import {notFound} from "next/navigation";
 
+import {recordPageLoad} from "@/analytics/recordPageLoad";
+
 import {RichText, richTextToPlainText, type RichTextValue} from "@/app/components/RichText";
 import {SiteHeader} from "@/app/components/SiteHeader";
 import {getSiteChrome} from "@/app/components/siteChrome";
@@ -385,6 +387,8 @@ export default async function RecipePage({params}: RecipePageProps) {
       text: plainTextFromBlocks(step.content),
     })),
   };
+
+  await recordPageLoad("/" + locale + "/recipes/" + encodeURIComponent(slug));
 
   return (
     <main className="min-h-screen overflow-x-hidden bg-[#fff3c7] text-[#240B36]">
