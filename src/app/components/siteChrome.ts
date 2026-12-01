@@ -27,21 +27,18 @@ type CmsLink = {
 type SiteChromeDocument = {
   headerNavigationItems?: CmsLink[];
   footerIntro?: LocalizedValue<RichTextValue>;
-  footerLinks?: CmsLink[];
 };
 
 export type SiteChrome = {
   navigationItems: SiteLink[];
   footer: {
     intro: RichTextValue;
-    links: SiteLink[];
   };
 };
 
 const siteChromeQuery = `*[_type == "siteSettings" && _id == "siteSettings"][0]{
   headerNavigationItems,
-  footerIntro,
-  footerLinks
+  footerIntro
 }`;
 
 function localizeHref(locale: Locale, href: string, linkType?: string) {
@@ -92,11 +89,6 @@ export async function getSiteChrome(
     {label: dictionary.nav.recipes, href: localizedPath(locale, "/recipes")},
     {label: dictionary.nav.about, href: localizedPath(locale, "/about")},
   ];
-  const fallbackFooterLinks = [
-    {label: dictionary.nav.recipes, href: localizedPath(locale, "/recipes")},
-    {label: dictionary.nav.about, href: localizedPath(locale, "/about")},
-    {label: dictionary.nav.search, href: localizedPath(locale, "/search")},
-  ];
 
   return {
     navigationItems: normalizeLinks(
@@ -110,7 +102,6 @@ export async function getSiteChrome(
         locale,
         dictionary.site.description,
       ),
-      links: normalizeLinks(locale, settings?.footerLinks, fallbackFooterLinks),
     },
   };
 }

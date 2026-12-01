@@ -1,5 +1,4 @@
 import Image from "next/image";
-import Link from "next/link";
 
 import {RichText} from "@/app/components/RichText";
 import type {Locale} from "@/i18n/config";
@@ -41,37 +40,18 @@ export function SiteFooter({footer, locale}: SiteFooterProps) {
           />
         </div>
 
-        <div className="space-y-6">
-          <section aria-labelledby="footer-contact-heading">
-            <h2 id="footer-contact-heading" className="font-serif text-2xl font-black lowercase">
-              {contact.heading}
-            </h2>
-            <p className="mt-2 text-base leading-[1.55rem]">{contact.body}</p>
-            <a
-              href={`mailto:${contactEmail}`}
-              className="mt-3 inline-flex min-h-11 items-center font-bold underline underline-offset-4 sm:min-h-0"
-            >
-              {contactEmail}
-            </a>
-          </section>
-
-          <nav
-            aria-label="Footer navigation"
-            className="grid gap-2 text-base font-medium lowercase sm:flex sm:flex-wrap sm:gap-4 sm:text-sm"
+        <section aria-labelledby="footer-contact-heading">
+          <h2 id="footer-contact-heading" className="font-serif text-2xl font-black lowercase">
+            {contact.heading}
+          </h2>
+          <p className="mt-2 text-base leading-[1.55rem]">{contact.body}</p>
+          <a
+            href={`mailto:${contactEmail}`}
+            className="mt-3 inline-flex min-h-11 items-center font-bold underline underline-offset-4 sm:min-h-0"
           >
-            {footer.links.map((link) => (
-              <Link
-                key={`${link.label}-${link.href}`}
-                href={link.href}
-                target={link.openInNewTab ? "_blank" : undefined}
-                rel={link.openInNewTab ? "noreferrer" : undefined}
-                className="flex min-h-10 items-center sm:min-h-0"
-              >
-                {link.label}
-              </Link>
-            ))}
-          </nav>
-        </div>
+            {contactEmail}
+          </a>
+        </section>
       </div>
     </footer>
   );

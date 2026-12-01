@@ -173,6 +173,7 @@ export const siteSettingsType = defineType({
       name: "footerLinks",
       title: "Footer links",
       type: "array",
+      hidden: true,
       fieldset: "footer",
       of: [
         defineArrayMember({
