@@ -155,15 +155,18 @@ export const siteSettingsType = defineType({
       fieldset: "footer",
     }),
     localizedStringField("footerNewsletterHeading", "Footer newsletter heading", {
+      hidden: true,
       fieldset: "footer",
     }),
     localizedStringField("footerNewsletterCtaLabel", "Footer newsletter CTA label", {
+      hidden: true,
       fieldset: "footer",
     }),
     defineField({
       name: "footerNewsletterHref",
       title: "Footer newsletter link",
       type: "string",
+      hidden: true,
       fieldset: "footer",
     }),
     defineField({

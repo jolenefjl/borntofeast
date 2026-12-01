@@ -57,13 +57,14 @@ const simpleRichTextBlock = defineArrayMember({
 export function localizedStringField(
   name: string,
   title: string,
-  options: {description?: string; fieldset?: string} = {},
+  options: {description?: string; fieldset?: string; hidden?: boolean} = {},
 ) {
   return defineField({
     name,
     title,
     description: options.description,
     fieldset: options.fieldset,
+    hidden: options.hidden,
     type: "object",
     fields: [
       defineField({name: "en", title: "English", type: "string"}),

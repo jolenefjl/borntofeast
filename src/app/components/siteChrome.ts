@@ -27,9 +27,6 @@ type CmsLink = {
 type SiteChromeDocument = {
   headerNavigationItems?: CmsLink[];
   footerIntro?: LocalizedValue<RichTextValue>;
-  footerNewsletterHeading?: LocalizedValue<string>;
-  footerNewsletterCtaLabel?: LocalizedValue<string>;
-  footerNewsletterHref?: string;
   footerLinks?: CmsLink[];
 };
 
@@ -37,9 +34,6 @@ export type SiteChrome = {
   navigationItems: SiteLink[];
   footer: {
     intro: RichTextValue;
-    newsletterHeading: string;
-    newsletterCtaLabel: string;
-    newsletterHref: string;
     links: SiteLink[];
   };
 };
@@ -47,9 +41,6 @@ export type SiteChrome = {
 const siteChromeQuery = `*[_type == "siteSettings" && _id == "siteSettings"][0]{
   headerNavigationItems,
   footerIntro,
-  footerNewsletterHeading,
-  footerNewsletterCtaLabel,
-  footerNewsletterHref,
   footerLinks
 }`;
 
@@ -118,20 +109,6 @@ export async function getSiteChrome(
         settings?.footerIntro,
         locale,
         dictionary.site.description,
-      ),
-      newsletterHeading: resolveLocalizedString(
-        settings?.footerNewsletterHeading,
-        locale,
-        dictionary.homepage.newsletterHeading,
-      ),
-      newsletterCtaLabel: resolveLocalizedString(
-        settings?.footerNewsletterCtaLabel,
-        locale,
-        dictionary.homepage.newsletterButtonLabel,
-      ),
-      newsletterHref: localizeHref(
-        locale,
-        settings?.footerNewsletterHref || "/#newsletter",
       ),
       links: normalizeLinks(locale, settings?.footerLinks, fallbackFooterLinks),
     },
