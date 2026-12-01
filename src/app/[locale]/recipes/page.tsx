@@ -22,7 +22,6 @@ type SearchParams = Promise<{
   cuisine?: string;
   difficulty?: string;
   time?: string;
-  ingredient?: string;
 }>;
 
 type RecipeListPageProps = {
@@ -49,13 +48,11 @@ type RecipeListItem = {
   heroImage?: {alt?: string; asset?: unknown};
   ingredients?: {
     name?: LocalizedValue<string>;
-    unitLabel?: LocalizedValue<string>;
     filterKey?: string;
   }[];
   ingredientGroups?: {
     ingredients?: {
       name?: LocalizedValue<string>;
-      unitLabel?: LocalizedValue<string>;
       filterKey?: string;
     }[];
   }[];
@@ -80,8 +77,8 @@ const recipesQuery = `*[_type == "recipe" && defined(slug.current)] | order(publ
   cookTime,
   intro,
   heroImage,
-  ingredients[]{name, unitLabel, filterKey},
-  ingredientGroups[]{ingredients[]{name, unitLabel, filterKey}},
+  ingredients[]{name, filterKey},
+  ingredientGroups[]{ingredients[]{name, filterKey}},
   methodSteps[]{content}
 }`;
 
@@ -107,13 +104,10 @@ function normalizeRecipe(recipe: RecipeListItem, locale: Locale) {
   const intro = richTextToPlainText(resolveLocalized(recipe.intro, locale));
   const sourceIngredients =
     recipe.ingredientGroups?.flatMap((group) => group.ingredients || []) || [];
-  const ingredients =
-    (sourceIngredients.length ? sourceIngredients : recipe.ingredients)
-      ?.map((ingredient) => ({
-        label: resolveLocalizedString(ingredient.name, locale),
-        value: ingredient.filterKey || "",
-      }))
-      .filter((ingredient) => ingredient.label && ingredient.value) || [];
+  const ingredients = sourceIngredients.length ? sourceIngredients : recipe.ingredients;
+  const hasLocalizedIngredients = ingredients?.some(
+    (ingredient) => ingredient.filterKey && resolveLocalizedString(ingredient.name, locale),
+  );
   const methodStepCount =
     recipe.methodSteps?.filter(
       (step) => (resolveLocalized<unknown[]>(step.content, locale, []) || []).length,
@@ -127,7 +121,7 @@ function normalizeRecipe(recipe: RecipeListItem, locale: Locale) {
     cuisineName,
     cuisineKey,
     intro,
-    ingredients,
+    hasLocalizedIngredients,
     methodStepCount,
     totalTime,
   };
@@ -143,7 +137,7 @@ function isRecipeVisibleForLocale(
 
   if (locale === "no") {
     return Boolean(
-      recipe.cuisineName && recipe.ingredients.length > 0 && recipe.methodStepCount > 0,
+      recipe.cuisineName && recipe.hasLocalizedIngredients && recipe.methodStepCount > 0,
     );
   }
 
@@ -227,7 +221,7 @@ export default async function RecipesPage({
   params,
   searchParams,
 }: RecipeListPageProps) {
-  const [{locale: localeParam}, filters] = await Promise.all([
+  const [{locale: localeParam}, {cuisine, difficulty, time}] = await Promise.all([
     params,
     searchParams,
   ]);
@@ -259,9 +253,7 @@ export default async function RecipesPage({
         value: recipe.difficulty || "",
       })),
   );
-  const ingredientOptions = uniqueOptions(
-    normalizedRecipes.flatMap((recipe) => recipe.ingredients),
-  );
+  const filters = {cuisine, difficulty, time};
   const timeOptions = [
     {label: dictionary.recipes.under30, value: "under-30"},
     {label: dictionary.recipes.under60, value: "under-60"},
@@ -272,14 +264,10 @@ export default async function RecipesPage({
       !filters.cuisine || recipe.cuisineKey === filters.cuisine;
     const matchesDifficulty =
       !filters.difficulty || recipe.difficulty === filters.difficulty;
-    const matchesIngredient =
-      !filters.ingredient ||
-      recipe.ingredients.some((ingredient) => ingredient.value === filters.ingredient);
 
     return (
       matchesCuisine &&
       matchesDifficulty &&
-      matchesIngredient &&
       timeMatches(filters.time, recipe.totalTime)
     );
   });
@@ -311,7 +299,7 @@ export default async function RecipesPage({
           <h2 className="text-sm font-medium uppercase leading-[0.9] text-[#c7391f]">
             {dictionary.recipes.filters}
           </h2>
-          <div className="mt-4 grid gap-5 lg:grid-cols-4">
+          <div className="mt-4 grid gap-5 lg:grid-cols-3">
             {[
               {
                 label: dictionary.recipes.cuisine,
@@ -327,11 +315,6 @@ export default async function RecipesPage({
                 label: dictionary.recipes.totalTime,
                 key: "time" as const,
                 options: timeOptions,
-              },
-              {
-                label: dictionary.recipes.ingredient,
-                key: "ingredient" as const,
-                options: ingredientOptions,
               },
             ].map((group) => (
               <div key={group.key} className="min-w-0">
