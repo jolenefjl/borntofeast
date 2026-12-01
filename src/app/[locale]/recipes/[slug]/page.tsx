@@ -395,7 +395,7 @@ export default async function RecipePage({params}: RecipePageProps) {
       />
       <section className="border-b-4 border-[#240B36] bg-[#e55224] px-4 py-8 sm:px-8 sm:py-10 lg:py-20">
         <div className="mx-auto max-w-7xl">
-          <div className="grid gap-7 lg:grid-cols-[0.78fr_1fr] lg:items-center">
+          <div className="grid gap-y-9 lg:grid-cols-[0.78fr_1fr] lg:items-center lg:gap-x-14 xl:gap-x-20">
             <div className="relative min-h-[22rem] border-4 border-[#240B36] bg-[#ffd447] p-2 shadow-[6px_6px_0_#240B36] sm:min-h-[38rem] sm:p-3 sm:shadow-[8px_8px_0_#240B36] lg:min-h-[44rem]">
               <Image
                 src={heroImage}

@@ -185,7 +185,7 @@ export default async function AboutPage({
       <section className="relative isolate overflow-hidden border-b-4 border-[#240B36] bg-[#e55224] px-4 pb-14 pt-10 sm:px-8 sm:pb-28 lg:pb-32 lg:pt-20">
         <div className="absolute inset-0 -z-10 opacity-25 bg-[linear-gradient(90deg,#240B36_1px,transparent_1px),linear-gradient(#240B36_1px,transparent_1px)] bg-[size:42px_42px]" />
         <div className="mx-auto max-w-7xl">
-          <div className="grid gap-7 lg:grid-cols-[0.42fr_1fr] lg:items-center">
+          <div className="grid gap-y-9 lg:grid-cols-[0.42fr_1fr] lg:items-center lg:gap-x-14 xl:gap-x-20">
             <div className="relative min-h-[22rem] max-w-sm border-4 border-[#240B36] bg-[#ffd447] p-2 shadow-[6px_6px_0_#240B36] sm:min-h-[34rem] sm:p-3 sm:shadow-[10px_10px_0_#240B36]">
               <Image
                 src={heroImage}
