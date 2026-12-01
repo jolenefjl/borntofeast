@@ -103,7 +103,7 @@ type Recipe = {
     title?: LocalizedValue<string>;
     body?: LocalizedValue<PortableBlock[]>;
   }[];
-  tiktokUrl?: string;
+  videoUrl?: string;
 };
 
 const recipeQuery = `*[_type == "recipe" && (
@@ -140,7 +140,7 @@ const recipeQuery = `*[_type == "recipe" && (
       }
     }
   },
-  tiktokUrl
+  "videoUrl": tiktokUrl
 }`;
 
 function normalizeIngredient(
@@ -462,7 +462,7 @@ export default async function RecipePage({params}: RecipePageProps) {
         lifeStory={normalizedRecipe.lifeStory}
         guidanceCards={normalizedRecipe.guidanceCards}
         gallery={gallery}
-        tiktokUrl={normalizedRecipe.tiktokUrl}
+        videoUrl={normalizedRecipe.videoUrl}
       />
       <script
         type="application/ld+json"

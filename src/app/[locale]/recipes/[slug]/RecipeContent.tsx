@@ -65,7 +65,7 @@ type RecipeContentProps = {
   lifeStory?: PortableBlock[];
   guidanceCards?: GuidanceCard[];
   gallery: GalleryImage[];
-  tiktokUrl?: string;
+  videoUrl?: string;
 };
 
 declare global {
@@ -417,6 +417,66 @@ function TikTokEmbed({
   );
 }
 
+function RecipeVideo({url, heading, watchLabel}: {
+  url: string;
+  heading: string;
+  watchLabel: string;
+}) {
+  let source: URL;
+  try {
+    source = new URL(url);
+  } catch {
+    return null;
+  }
+  if (source.protocol !== "https:" && source.protocol !== "http:") {
+    return null;
+  }
+
+  const host = source.hostname.replace(/^www\./, "");
+  const instagramPost = host === "instagram.com"
+    ? source.pathname.match(/^\/(p|reel|reels|tv)\/([\w-]+)\/?$/)
+    : null;
+  const youtubeId = host === "youtu.be"
+    ? source.pathname.split("/")[1]
+    : host === "youtube.com" || host === "m.youtube.com"
+      ? source.searchParams.get("v") ?? source.pathname.match(/^\/(?:shorts|embed|live)\/([\w-]+)\/?$/)?.[1]
+      : null;
+  const isTikTokVideo = host === "tiktok.com" && /\/video\/\d+\/?$/.test(source.pathname);
+  const isVideoFile = /\.(mp4|webm|ogv)$/i.test(source.pathname);
+
+  return (
+    <section className="py-2">
+      <h2 className="mb-4 text-sm font-medium uppercase leading-[0.9] text-[#c7391f]">
+        {heading}
+      </h2>
+      {instagramPost ? (
+        <iframe
+          src={`https://www.instagram.com/${instagramPost[1] === "reels" ? "reel" : instagramPost[1]}/${instagramPost[2]}/embed/`}
+          title={watchLabel}
+          loading="lazy"
+          allowFullScreen
+          className="mx-auto block h-[580px] w-full max-w-[400px]"
+        />
+      ) : youtubeId && /^[\w-]{11}$/.test(youtubeId) ? (
+        <iframe
+          src={`https://www.youtube.com/embed/${youtubeId}`}
+          title={watchLabel}
+          loading="lazy"
+          allowFullScreen
+          className="aspect-video min-h-[200px] w-full"
+        />
+      ) : isTikTokVideo ? (
+        <TikTokEmbed key={source.href} url={source.href} watchLabel={watchLabel} />
+      ) : isVideoFile ? (
+        <video src={source.href} controls playsInline preload="metadata" aria-label={watchLabel} className="w-full" />
+      ) : null}
+      <a href={source.href} className="mt-3 inline-block font-medium underline">
+        {watchLabel}
+      </a>
+    </section>
+  );
+}
+
 export function RecipeContent({
   dictionary,
   baseServings,
@@ -428,7 +488,7 @@ export function RecipeContent({
   lifeStory,
   guidanceCards,
   gallery,
-  tiktokUrl,
+  videoUrl,
 }: RecipeContentProps) {
   const [servings, setServings] = useState(baseServings);
   const scale = useMemo(() => servings / baseServings, [servings, baseServings]);
@@ -583,18 +643,8 @@ export function RecipeContent({
             </section>
           ) : null}
 
-          {tiktokUrl ? (
-            <section className="py-2">
-              <p className="mb-4 text-sm font-medium uppercase leading-[0.9] text-[#c7391f]">
-                {dictionary.tiktok}
-              </p>
-              <div className="flex min-w-0 justify-center overflow-hidden">
-              <TikTokEmbed
-                url={tiktokUrl}
-                watchLabel={dictionary.watchOnTiktok}
-              />
-              </div>
-            </section>
+          {videoUrl ? (
+            <RecipeVideo url={videoUrl} heading={dictionary.video} watchLabel={dictionary.watchRecipeVideo} />
           ) : null}
         </div>
       </div>

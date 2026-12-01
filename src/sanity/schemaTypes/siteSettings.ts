@@ -225,21 +225,12 @@ export const siteSettingsType = defineType({
           to: [{type: "recipe"}],
         }),
       ],
-      validation: (rule) => rule.max(4),
+      validation: (rule) => rule.max(6),
     }),
     localizedStringField("homepageRecipesEyebrow", "Recipes eyebrow", {
       fieldset: "homepageRecipes",
     }),
     localizedStringField("homepageRecipesHeading", "Recipes heading", {
-      fieldset: "homepageRecipes",
-    }),
-    localizedStringField("homepageRecipesCtaLabel", "Recipes CTA label", {
-      fieldset: "homepageRecipes",
-    }),
-    defineField({
-      name: "homepageRecipesCtaHref",
-      title: "Recipes CTA link",
-      type: "string",
       fieldset: "homepageRecipes",
     }),
     localizedStringField("homepageCategoriesEyebrow", "Categories eyebrow", {

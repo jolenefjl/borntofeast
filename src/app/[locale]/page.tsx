@@ -111,8 +111,6 @@ type SiteSettings = {
   featuredRecipes?: RecipeCard[];
   homepageRecipesEyebrow?: LocalizedValue<string>;
   homepageRecipesHeading?: LocalizedValue<string>;
-  homepageRecipesCtaLabel?: LocalizedValue<string>;
-  homepageRecipesCtaHref?: string;
   homepageCategoriesEyebrow?: LocalizedValue<string>;
   homepageCategoriesHeading?: LocalizedValue<string>;
   showHomepageCategories?: boolean;
@@ -179,8 +177,6 @@ const homepageQuery = `{
     homepageHeroPortrait,
     homepageRecipesEyebrow,
     homepageRecipesHeading,
-    homepageRecipesCtaLabel,
-    homepageRecipesCtaHref,
   homepageCategoriesEyebrow,
   homepageCategoriesHeading,
   showHomepageCategories,
@@ -204,7 +200,7 @@ const homepageQuery = `{
       "image": heroImage
     }
   },
-  "featuredRecipes": *[_type == "recipe" && featured == true] | order(publishedAt desc)[0...4]{
+  "featuredRecipes": *[_type == "recipe" && featured == true] | order(publishedAt desc)[0...6]{
     title,
     "slug": slug.current,
     localizedSlug,
@@ -344,12 +340,6 @@ export default async function Home({
     settings?.homepageRecipesHeading,
     dictionary.homepage.recipesHeading,
   );
-  const recipesCtaLabel = getSetting(
-    locale,
-    settings?.homepageRecipesCtaLabel,
-    dictionary.homepage.recipesCtaLabel,
-  );
-  const recipesCtaHref = settings?.homepageRecipesCtaHref ?? "/recipes";
   const categoriesEyebrow = getSetting(
     locale,
     settings?.homepageCategoriesEyebrow,
@@ -473,18 +463,16 @@ export default async function Home({
                 </h2>
               ) : null}
             </div>
-            {hasText(recipesCtaLabel) && hasText(recipesCtaHref) ? (
-              <a
-                href={localizeHref(locale, recipesCtaHref)}
-                className="inline-flex min-h-11 w-fit items-center border-2 border-[#240B36] bg-[#ffd447] px-4 py-3 text-sm font-medium uppercase leading-[0.9] shadow-[4px_4px_0_#240B36]"
-              >
-                {recipesCtaLabel}
-              </a>
-            ) : null}
+            <Link
+              href={localizedPath(locale, "/recipes")}
+              className="inline-flex min-h-11 w-fit items-center border-2 border-[#240B36] bg-[#ffd447] px-4 py-3 text-sm font-medium leading-[0.9] shadow-[4px_4px_0_#240B36]"
+            >
+              {dictionary.homepage.recipesCtaLabel}
+            </Link>
           </div>
 
           <div className="grid gap-6 lg:grid-cols-3">
-            {displayedRecipes.map((recipe) => {
+            {displayedRecipes.slice(0, 6).map((recipe) => {
               const title = resolveLocalizedString(recipe.title, locale);
               const description = richTextToPlainText(
                 resolveLocalized(recipe.description, locale),

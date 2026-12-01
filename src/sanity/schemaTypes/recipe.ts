@@ -453,8 +453,10 @@ export const recipeType = defineType({
     }),
     defineField({
       name: "tiktokUrl",
-      title: "TikTok video URL",
+      title: "Video URL",
+      description: "Paste a link to the recipe video, such as an Instagram Reel, TikTok, or YouTube video.",
       type: "url",
+      validation: (rule) => rule.uri({scheme: ["http", "https"]}),
     }),
     defineField({
       name: "tags",
