@@ -12,17 +12,17 @@ const listeners = new Set<() => void>();
 
 const labels = {
   en: {
-    title: "Analytics cookies",
-    message: "Allow analytics cookies to help me understand how people use Born to Feast. You can change your choice in the footer.",
+    title: "A quick cookie question",
+    message: "If you’re happy to, let me use Google Analytics cookies to see which recipes people visit. You can browse either way and change your choice in the footer.",
     accept: "Allow analytics",
-    decline: "Decline",
+    decline: "No thanks",
     settings: "Cookie settings",
   },
   no: {
-    title: "Informasjonskapsler for analyse",
-    message: "Tillat informasjonskapsler for analyse så jeg kan se hvordan Born to Feast brukes. Du kan endre valget ditt nederst på siden.",
+    title: "Et kjapt spørsmål om informasjonskapsler",
+    message: "Hvis det er greit for deg, bruker jeg informasjonskapsler fra Google Analytics for å se hvilke oppskrifter folk besøker. Du kan bruke siden uansett og endre valget ditt nederst på siden.",
     accept: "Tillat analyse",
-    decline: "Avslå",
+    decline: "Nei takk",
     settings: "Innstillinger for informasjonskapsler",
   },
 };
