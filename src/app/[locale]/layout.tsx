@@ -77,7 +77,7 @@ export default async function LocaleLayout({
     >
       <body className="min-h-full flex flex-col">
         {children}
-        <SiteFooter footer={chrome.footer} />
+        <SiteFooter footer={chrome.footer} locale={locale} />
       </body>
     </html>
   );
