@@ -421,8 +421,18 @@ function blockFromText(text: string, index: number): PortableTextBlock {
   };
 }
 
-function parseMethodSteps(methodText: string, locale: RecipeImportLocale) {
-  const lines = methodText.replace(/\r\n/g, "\n").split("\n");
+function parseMethodSteps(
+  methodText: string,
+  locale: RecipeImportLocale,
+  methodOnly = false,
+) {
+  if (methodOnly && methodSectionHeadings.has(normalizeHeading(methodText.trim().split(/\r?\n/, 1)[0]))) {
+    methodText = methodText.trim().replace(/^[^\n]*\n?/, "");
+  }
+  const lines = methodText.trim().split(/\r?\n/);
+  const oneStepPerLine = methodOnly &&
+    !lines.some(startsLikeStep) &&
+    !lines.some((line) => !line.trim());
   const steps: string[] = [];
   let current = "";
 
@@ -437,7 +447,7 @@ function parseMethodSteps(methodText: string, locale: RecipeImportLocale) {
       continue;
     }
 
-    const startsNewStep = startsLikeStep(trimmed);
+    const startsNewStep = oneStepPerLine || startsLikeStep(trimmed);
     const cleaned = normalizeLine(trimmed);
 
     if (startsNewStep) {
@@ -470,7 +480,12 @@ function parseMethodSteps(methodText: string, locale: RecipeImportLocale) {
 export function parseRecipeStructure(
   raw: string,
   locale: RecipeImportLocale = "en",
+  mode: "combined" | "method" = "combined",
 ): ParsedRecipeStructure {
+  if (mode === "method") {
+    return {methodSteps: parseMethodSteps(raw, locale, true)};
+  }
+
   const {ingredientLines, methodText} = splitSections(raw);
   const parsedIngredients = parseIngredients(ingredientLines, locale);
   const methodSteps = parseMethodSteps(methodText, locale);

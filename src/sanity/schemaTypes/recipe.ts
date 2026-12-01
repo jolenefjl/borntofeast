@@ -1,6 +1,6 @@
 import {defineArrayMember, defineField, defineType} from "sanity";
 
-import {RecipeStructureImportInput} from "@/sanity/components/RecipeStructureImportInput";
+import {MethodStepsImportInput, RecipeStructureImportInput} from "@/sanity/components/RecipeStructureImportInput";
 import {
   localizedRichTextField,
   localizedStringField,
@@ -350,10 +350,17 @@ export const recipeType = defineType({
       ],
     }),
     defineField({
+      name: "methodStepsImportText",
+      title: "Paste method steps",
+      description: "Paste the full method, preview the steps, then import them into English or Norwegian.",
+      type: "text",
+      components: {input: MethodStepsImportInput},
+    }),
+    defineField({
       name: "methodSteps",
       title: "Method steps (English + Norwegian)",
       description:
-        "Open each step and fill in both English and Norwegian step text. Norwegian recipe pages only render when Norwegian method content exists.",
+        "Paste the method above or edit each step here. Norwegian recipe pages only render when Norwegian method content exists.",
       type: "array",
       of: [
         defineArrayMember({

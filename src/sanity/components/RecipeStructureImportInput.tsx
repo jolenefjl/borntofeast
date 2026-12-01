@@ -49,10 +49,7 @@ type ExistingIngredientGroup = {
 type ExistingMethodStep = {
   _key?: string;
   _type?: "methodStep";
-  content?: {
-    en?: unknown[];
-    no?: unknown[];
-  };
+  content?: unknown[] | {en?: unknown[]; no?: unknown[]};
 };
 
 function hasItems(value: unknown) {
@@ -169,7 +166,9 @@ function mergeMethodSteps(
       _key: existingStep?._key || step._key,
       _type: "methodStep" as const,
       content: {
-        ...(existingStep?.content || {}),
+        ...(Array.isArray(existingStep?.content)
+          ? {en: existingStep.content}
+          : existingStep?.content),
         [locale]: step.content[locale],
       },
     };
@@ -191,8 +190,14 @@ function importButtonStyle(canImport: boolean, readOnly: boolean, accent: string
   };
 }
 
-export function RecipeStructureImportInput(props: TextInputProps) {
-  const {onChange, readOnly, value} = props;
+export function MethodStepsImportInput(props: TextInputProps) {
+  return <RecipeStructureImportInput {...props} methodOnly />;
+}
+
+export function RecipeStructureImportInput(
+  props: TextInputProps & {methodOnly?: boolean},
+) {
+  const {methodOnly = false, onChange, readOnly, value} = props;
   const [message, setMessage] = useState("");
   const [previewLocale, setPreviewLocale] = useState<RecipeImportLocale>("en");
   const documentId = publishedDocumentId(useFormValue(["_id"]));
@@ -206,8 +211,8 @@ export function RecipeStructureImportInput(props: TextInputProps) {
     | undefined;
   const draftText = typeof value === "string" ? value : "";
   const parsed = useMemo(
-    () => parseRecipeStructure(draftText, previewLocale),
-    [draftText, previewLocale],
+    () => parseRecipeStructure(draftText, previewLocale, methodOnly ? "method" : "combined"),
+    [draftText, methodOnly, previewLocale],
   );
   const flatIngredientCount = parsed.ingredients?.length || 0;
   const groupedIngredientCount = countGroupedIngredients(parsed.ingredientGroups);
@@ -216,9 +221,9 @@ export function RecipeStructureImportInput(props: TextInputProps) {
   const hasParsedMethod = methodStepCount > 0;
   const canImport = Boolean(documentId && (hasParsedIngredients || hasParsedMethod));
   const existingStructuredFields = [
-    hasItems(existingIngredients) ? "flat ingredients" : "",
-    hasItems(existingIngredientGroups) ? "ingredient groups" : "",
-    hasItems(existingMethodSteps) ? "method steps" : "",
+    hasParsedIngredients && hasItems(existingIngredients) ? "flat ingredients" : "",
+    hasParsedIngredients && hasItems(existingIngredientGroups) ? "ingredient groups" : "",
+    hasParsedMethod && hasItems(existingMethodSteps) ? "method steps" : "",
   ].filter(Boolean);
 
   function handleTextChange(event: React.ChangeEvent<HTMLTextAreaElement>) {
@@ -228,7 +233,7 @@ export function RecipeStructureImportInput(props: TextInputProps) {
   }
 
   function handleImport(locale: RecipeImportLocale) {
-    const localizedParsed = parseRecipeStructure(draftText, locale);
+    const localizedParsed = parseRecipeStructure(draftText, locale, methodOnly ? "method" : "combined");
 
     if (
       !documentId ||
@@ -240,13 +245,22 @@ export function RecipeStructureImportInput(props: TextInputProps) {
       return;
     }
 
+    const incomingSteps = localizedParsed.methodSteps;
+    const otherLocale = locale === "en" ? "no" : "en";
+    if (incomingSteps?.length && existingMethodSteps?.slice(incomingSteps.length).some(({content}) =>
+      hasItems(Array.isArray(content) ? (otherLocale === "en" ? content : undefined) : content?.[otherLocale]),
+    )) {
+      setMessage("This paste has fewer steps than the existing translation. Match the step order and count before importing so translated steps are kept.");
+      return;
+    }
+
     if (existingStructuredFields.length) {
       const confirmed = window.confirm(
         [
           `This will import into the ${locale === "en" ? "English" : "Norwegian"} fields for:`,
           existingStructuredFields.join(", "),
           "",
-          "Shared structure like quantities, filter keys, and grouping may also be updated.",
+          ...(hasParsedIngredients ? ["Shared structure like quantities, filter keys, and grouping may also be updated."] : []),
           "It will not publish the recipe. Continue?",
         ].join("\n"),
       );
@@ -301,43 +315,49 @@ export function RecipeStructureImportInput(props: TextInputProps) {
 
     operations.patch.execute(patches);
     setMessage(
-      `Imported as ${locale === "en" ? "English" : "Norwegian"} draft structure. Review group alignment, quantities, units, filter keys, and method wording before publishing.`,
+      methodOnly
+        ? `Imported ${incomingSteps?.length} method steps into ${locale === "en" ? "English" : "Norwegian"}. Review the draft steps before publishing.`
+        : `Imported as ${locale === "en" ? "English" : "Norwegian"} draft structure. Review group alignment, quantities, units, filter keys, and method wording before publishing.`,
     );
   }
 
   return (
     <div style={{display: "grid", gap: 12}}>
-      <div
-        style={{
-          background: "#f6f7f9",
-          border: "1px solid #d9dee7",
-          borderRadius: 4,
-          display: "grid",
-          gap: 8,
-          padding: 12,
-        }}
-      >
-        <strong>Paste guidance</strong>
-        <ul style={{margin: 0, paddingLeft: 18}}>
-          <li>Paste only ingredients, optional ingredient section headings, and method.</li>
-          <li>Use one ingredient per line.</li>
-          <li>
-            Keep section headings on their own line, ideally with a colon:
-            <code> Garnish:</code>, <code>Saus:</code>, <code>Other Essentials:</code>
-          </li>
-          <li>
-            Start ingredient lines with quantity when possible:
-            <code> 500 g rice</code>, <code>1 1/2 tbsp soy sauce</code>,
-            <code> 2 fedd hvitløk</code>
-          </li>
-          <li>
-            Start method steps as numbered lines, bullets, or clearly separated paragraphs.
-          </li>
-          <li>
-            Import English and Norwegian separately using the matching button below.
-          </li>
-        </ul>
-      </div>
+      {methodOnly ? (
+        <p style={{margin: 0}}>Paste numbered steps, bullets, one step per line, or paragraphs separated by a blank line.</p>
+      ) : (
+        <div
+          style={{
+            background: "#f6f7f9",
+            border: "1px solid #d9dee7",
+            borderRadius: 4,
+            display: "grid",
+            gap: 8,
+            padding: 12,
+          }}
+        >
+          <strong>Paste guidance</strong>
+          <ul style={{margin: 0, paddingLeft: 18}}>
+            <li>Paste only ingredients, optional ingredient section headings, and method.</li>
+            <li>Use one ingredient per line.</li>
+            <li>
+              Keep section headings on their own line, ideally with a colon:
+              <code> Garnish:</code>, <code>Saus:</code>, <code>Other Essentials:</code>
+            </li>
+            <li>
+              Start ingredient lines with quantity when possible:
+              <code> 500 g rice</code>, <code>1 1/2 tbsp soy sauce</code>,
+              <code> 2 fedd hvitløk</code>
+            </li>
+            <li>
+              Start method steps as numbered lines, bullets, or clearly separated paragraphs.
+            </li>
+            <li>
+              Import English and Norwegian separately using the matching button below.
+            </li>
+          </ul>
+        </div>
+      )}
 
       <div style={{display: "flex", gap: 8, flexWrap: "wrap"}}>
         <button
@@ -357,11 +377,13 @@ export function RecipeStructureImportInput(props: TextInputProps) {
       </div>
 
       <textarea
-        aria-label="Paste raw ingredients and method"
+        aria-label={methodOnly ? "Paste method steps" : "Paste raw ingredients and method"}
         disabled={readOnly}
         onChange={handleTextChange}
         placeholder={
-          previewLocale === "en"
+          methodOnly
+            ? (previewLocale === "en" ? "1. Mix the patties.\n2. Fry until browned." : "1. Bland burgerne.\n2. Stek til de er godt brunet.")
+            : previewLocale === "en"
             ? [
                 "Ingredients",
                 "Burger Patties:",
@@ -389,7 +411,7 @@ export function RecipeStructureImportInput(props: TextInputProps) {
                 "2. Stek til de er godt brunet.",
               ].join("\n")
         }
-        rows={16}
+        rows={methodOnly ? 6 : 16}
         style={{
           background: "#fff",
           border: "1px solid #cad1dc",
@@ -398,7 +420,7 @@ export function RecipeStructureImportInput(props: TextInputProps) {
           color: "inherit",
           font: "inherit",
           lineHeight: 1.5,
-          minHeight: 260,
+          minHeight: methodOnly ? 120 : 260,
           padding: 12,
           resize: "vertical",
           width: "100%",
@@ -420,7 +442,7 @@ export function RecipeStructureImportInput(props: TextInputProps) {
           Parsed preview for {previewLocale === "en" ? "English" : "Norwegian"}
         </strong>
         <div>
-          {parsed.ingredientGroups?.length ? (
+          {!methodOnly && (parsed.ingredientGroups?.length ? (
             <span>
               {parsed.ingredientGroups.length} ingredient group
               {parsed.ingredientGroups.length === 1 ? "" : "s"} with{" "}
@@ -432,8 +454,8 @@ export function RecipeStructureImportInput(props: TextInputProps) {
               {flatIngredientCount} flat ingredient
               {flatIngredientCount === 1 ? "" : "s"}
             </span>
-          )}
-          <span>{` | ${methodStepCount} method step${
+          ))}
+          <span>{`${methodOnly ? "" : " | "}${methodStepCount} method step${
             methodStepCount === 1 ? "" : "s"
           }`}</span>
         </div>
@@ -455,9 +477,19 @@ export function RecipeStructureImportInput(props: TextInputProps) {
           </ul>
         ) : null}
 
+        {parsed.methodSteps?.length ? (
+          <ol style={{margin: 0, paddingLeft: 24}}>
+            {parsed.methodSteps.map((step) => (
+              <li key={step._key}>
+                {step.content[previewLocale]?.[0]?.children[0]?.text}
+              </li>
+            ))}
+          </ol>
+        ) : null}
         <small>
-          Importing to one language keeps the opposite language when the structure
-          lines up by group, ingredient, and step order.
+          {methodOnly
+            ? "Importing matches existing translations by step order."
+            : "Importing matches existing translations by group, ingredient, and step order."}
         </small>
       </div>
 
