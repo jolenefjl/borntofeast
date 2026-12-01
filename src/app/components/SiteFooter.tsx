@@ -12,12 +12,12 @@ type SiteFooterProps = {
 const contactEmail = "jo@borntofeast.co";
 const contactCopy = {
   en: {
-    heading: "Get in touch",
-    body: "I’m open to paid brand partnerships, sponsorships, and sponsored recipe development. Have a project in mind, a recipe question, or just fancy a chat? I’d love to hear from you.",
+    heading: "Come say hi",
+    body: "Got a recipe question, want to tell me how dinner turned out, or just fancy a chat? Drop me a note. I’m also up for paid brand partnerships, sponsorships, and sponsored recipe development.",
   },
   no: {
-    heading: "Ta kontakt",
-    body: "Jeg er åpen for betalte merkevaresamarbeid, sponsoravtaler og sponset oppskriftsutvikling. Har du et prosjekt i tankene, et spørsmål om en oppskrift eller bare lyst til å slå av en prat? Jeg hører gjerne fra deg.",
+    heading: "Si hei",
+    body: "Har du et spørsmål om en oppskrift, vil du fortelle hvordan middagen ble, eller har du bare lyst til å slå av en prat? Send meg en e-post. Jeg er også åpen for betalte merkevaresamarbeid, sponsoravtaler og sponset oppskriftsutvikling.",
   },
 };
 
