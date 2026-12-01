@@ -185,14 +185,14 @@ export default async function AboutPage({
       <section className="relative isolate overflow-hidden border-b-4 border-[#240B36] bg-[#e55224] px-4 pb-14 pt-10 sm:px-8 sm:pb-28 lg:pb-32 lg:pt-20">
         <div className="absolute inset-0 -z-10 opacity-25 bg-[linear-gradient(90deg,#240B36_1px,transparent_1px),linear-gradient(#240B36_1px,transparent_1px)] bg-[size:42px_42px]" />
         <div className="mx-auto max-w-7xl">
-          <div className="grid gap-y-9 lg:grid-cols-[0.42fr_1fr] lg:items-center lg:gap-x-14 xl:gap-x-20">
-            <div className="relative min-h-[22rem] max-w-sm border-4 border-[#240B36] bg-[#ffd447] p-2 shadow-[6px_6px_0_#240B36] sm:min-h-[34rem] sm:p-3 sm:shadow-[10px_10px_0_#240B36]">
+          <div className="grid gap-y-9 lg:grid-cols-[0.55fr_1fr] lg:items-center lg:gap-x-14 xl:gap-x-20">
+            <div className="relative min-h-[22rem] max-w-md border-4 border-[#240B36] bg-[#ffd447] p-2 shadow-[6px_6px_0_#240B36] sm:min-h-[34rem] sm:p-3 sm:shadow-[10px_10px_0_#240B36]">
               <Image
                 src={heroImage}
                 alt={aboutPage?.heroImage?.alt || "Hands preparing a colorful table of food"}
                 fill
                 priority
-                sizes="(min-width: 1024px) 30vw, 90vw"
+                sizes="(min-width: 1440px) 430px, (min-width: 1024px) 33vw, (min-width: 480px) 448px, 92vw"
                 className="object-cover p-3"
               />
             </div>
@@ -269,15 +269,15 @@ export default async function AboutPage({
       </section>
 
       <section className="bg-[#240B36] px-4 py-14 text-[#fff3c7] sm:px-8 sm:py-28 lg:py-32">
-        <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[0.42fr_1fr] lg:items-stretch lg:gap-20">
+        <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[0.55fr_1fr] lg:items-stretch lg:gap-20">
           <div
-            className="relative min-h-[22rem] w-full max-w-sm place-self-stretch border-4 border-[#fff3c7] bg-[#240B36] lg:h-full lg:min-h-0 lg:max-w-none"
+            className="relative min-h-[22rem] w-full max-w-md place-self-stretch border-4 border-[#fff3c7] bg-[#240B36] lg:h-full lg:min-h-0 lg:max-w-none"
           >
             <Image
               src={nextImage}
               alt={aboutPage?.nextImage?.alt || "A colorful table of Asian dishes"}
               fill
-              sizes="(min-width: 1024px) 30vw, 90vw"
+              sizes="(min-width: 1440px) 430px, (min-width: 1024px) 33vw, (min-width: 480px) 448px, 92vw"
               className="object-cover"
             />
           </div>
