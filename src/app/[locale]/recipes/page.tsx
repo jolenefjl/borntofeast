@@ -66,20 +66,36 @@ type FilterOption = {
   value: string;
 };
 
-const recipesQuery = `*[_type == "recipe" && defined(slug.current)] | order(publishedAt desc){
-  title,
-  "sharedSlug": slug.current,
-  localizedSlug,
-  cuisine->{name, slug},
-  cuisineType,
-  difficulty,
-  prepTime,
-  cookTime,
-  intro,
-  heroImage,
-  ingredients[]{name, filterKey},
-  ingredientGroups[]{ingredients[]{name, filterKey}},
-  methodSteps[]{content}
+type RecipePageData = {
+  recipes: RecipeListItem[];
+  settings: {
+    recipesPageEyebrow?: LocalizedValue<string>;
+    recipesPageHeading?: LocalizedValue<string>;
+    recipesPageIntro?: LocalizedValue<string>;
+  } | null;
+};
+
+const recipePageQuery = `{
+  "settings": *[_type == "siteSettings" && _id == "siteSettings"][0]{
+    recipesPageEyebrow,
+    recipesPageHeading,
+    recipesPageIntro
+  },
+  "recipes": *[_type == "recipe" && defined(slug.current)] | order(publishedAt desc){
+    title,
+    "sharedSlug": slug.current,
+    localizedSlug,
+    cuisine->{name, slug},
+    cuisineType,
+    difficulty,
+    prepTime,
+    cookTime,
+    intro,
+    heroImage,
+    ingredients[]{name, filterKey},
+    ingredientGroups[]{ingredients[]{name, filterKey}},
+    methodSteps[]{content}
+  }
 }`;
 
 function slugify(value: string) {
@@ -227,10 +243,16 @@ export default async function RecipesPage({
   ]);
   const locale = isLocale(localeParam) ? localeParam : "en";
   const dictionary = getDictionary(locale);
-  const [recipes, chrome] = await Promise.all([
-    client.fetch<RecipeListItem[]>(recipesQuery, {}, {cache: "no-store"}),
+  const [{recipes, settings}, chrome] = await Promise.all([
+    client.fetch<RecipePageData>(recipePageQuery, {}, {cache: "no-store"}),
     getSiteChrome(locale, dictionary),
   ]);
+  const eyebrow = resolveLocalizedString(settings?.recipesPageEyebrow, locale).trim() ||
+    dictionary.recipes.eyebrow;
+  const heading = resolveLocalizedString(settings?.recipesPageHeading, locale).trim() ||
+    dictionary.recipes.title;
+  const intro = resolveLocalizedString(settings?.recipesPageIntro, locale).trim() ||
+    dictionary.recipes.intro;
   const normalizedRecipes = recipes
     .map((recipe) => normalizeRecipe(recipe, locale))
     .filter((recipe) => isRecipeVisibleForLocale(recipe, locale));
@@ -283,13 +305,13 @@ export default async function RecipesPage({
         <div className="absolute inset-0 -z-10 opacity-25 bg-[linear-gradient(90deg,#240B36_1px,transparent_1px),linear-gradient(#240B36_1px,transparent_1px)] bg-[size:42px_42px]" />
         <div className="mx-auto max-w-7xl">
           <p className="text-sm font-medium uppercase leading-[0.9]">
-            {dictionary.recipes.eyebrow}
+            {eyebrow}
           </p>
           <h1 className="mt-4 max-w-4xl font-serif text-5xl font-bold lowercase leading-[0.95] sm:text-7xl sm:leading-[0.9] lg:text-8xl">
-            {dictionary.recipes.title}
+            {heading}
           </h1>
-          <p className="mt-5 max-w-prose text-lg leading-[1.65rem] sm:mt-6 sm:text-xl sm:leading-[1.8rem]">
-            {dictionary.recipes.intro}
+          <p className="mt-5 max-w-prose whitespace-pre-line text-lg leading-[1.65rem] sm:mt-6 sm:text-xl sm:leading-[1.8rem]">
+            {intro}
           </p>
         </div>
       </section>

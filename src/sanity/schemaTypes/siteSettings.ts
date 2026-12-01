@@ -32,6 +32,11 @@ export const siteSettingsType = defineType({
       options: {collapsible: true, collapsed: false},
     },
     {
+      name: "recipesPageHero",
+      title: "All Recipes page",
+      options: {collapsible: true, collapsed: false},
+    },
+    {
       name: "homepageCategories",
       title: "Homepage categories section",
       options: {collapsible: true, collapsed: false},
@@ -232,6 +237,18 @@ export const siteSettingsType = defineType({
     }),
     localizedStringField("homepageRecipesHeading", "Recipes heading", {
       fieldset: "homepageRecipes",
+    }),
+    localizedStringField("recipesPageEyebrow", "Eyebrow", {
+      description: "The short line above the All Recipes heading.",
+      fieldset: "recipesPageHero",
+    }),
+    localizedStringField("recipesPageHeading", "Heading", {
+      fieldset: "recipesPageHero",
+    }),
+    localizedTextField("recipesPageIntro", "Intro", {
+      description: "The text below the All Recipes heading.",
+      fieldset: "recipesPageHero",
+      rows: 3,
     }),
     localizedStringField("homepageCategoriesEyebrow", "Categories eyebrow", {
       fieldset: "homepageCategories",
