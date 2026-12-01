@@ -1,5 +1,6 @@
 import Image from "next/image";
 
+import {AnalyticsConsent} from "@/app/components/AnalyticsConsent";
 import {RichText} from "@/app/components/RichText";
 import type {Locale} from "@/i18n/config";
 import type {SiteChrome} from "@/app/components/siteChrome";
@@ -51,6 +52,7 @@ export function SiteFooter({footer, locale}: SiteFooterProps) {
           >
             {contactEmail}
           </a>
+          <AnalyticsConsent locale={locale} />
         </section>
       </div>
     </footer>
