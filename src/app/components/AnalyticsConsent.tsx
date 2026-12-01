@@ -1,11 +1,12 @@
 "use client";
 
+import {Analytics} from "@vercel/analytics/next";
 import {useEffect, useState, useSyncExternalStore} from "react";
 
 import type {Locale} from "@/i18n/config";
 
 const measurementId = "G-QX6RH6L9P4";
-const consentKey = "borntofeast-analytics-consent";
+const consentKey = "borntofeast-analytics-consent-v2";
 type Consent = "accepted" | "declined" | null;
 let sessionConsent: Consent = null;
 const listeners = new Set<() => void>();
@@ -13,14 +14,14 @@ const listeners = new Set<() => void>();
 const labels = {
   en: {
     title: "We use cookies",
-    message: "With your permission, we use Google Analytics cookies to understand how visitors use the site and which recipes are most popular. You can change your choice at any time under Cookie settings in the footer.",
+    message: "With your permission, we use Google Analytics and Vercel Web Analytics to understand how visitors use the site and which recipes are most popular. Google Analytics uses cookies. You can change your choice at any time under Cookie settings in the footer.",
     accept: "Accept analytics",
     decline: "Reject analytics",
     settings: "Cookie settings",
   },
   no: {
     title: "Vi bruker informasjonskapsler",
-    message: "Med ditt samtykke bruker vi informasjonskapsler fra Google Analytics for å forstå hvordan besøkende bruker nettstedet og hvilke oppskrifter som er mest populære. Du kan når som helst endre valget ditt under Innstillinger for informasjonskapsler nederst på siden.",
+    message: "Med ditt samtykke bruker vi Google Analytics og Vercel Web Analytics for å forstå hvordan besøkende bruker nettstedet og hvilke oppskrifter som er mest populære. Google Analytics bruker informasjonskapsler. Du kan når som helst endre valget ditt under Innstillinger for informasjonskapsler nederst på siden.",
     accept: "Godta analyse",
     decline: "Avvis analyse",
     settings: "Innstillinger for informasjonskapsler",
@@ -97,6 +98,13 @@ export function AnalyticsConsent({locale}: {locale: Locale}) {
 
   return (
     <>
+      {consent === "accepted" ? (
+        <Analytics beforeSend={(event) => {
+          if (getConsent() !== "accepted") return null;
+          const url = new URL(event.url);
+          return {...event, url: url.origin + url.pathname};
+        }} />
+      ) : null}
       <button
         type="button"
         className="mt-4 block min-h-11 text-sm underline underline-offset-4"
