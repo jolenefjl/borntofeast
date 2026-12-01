@@ -48,20 +48,41 @@ export function SiteHeader({locale, labels, navigationItems}: SiteHeaderProps) {
             className="h-auto w-[7.9rem] sm:w-[10.1rem]"
           />
         </Link>
-        <button
-          type="button"
-          aria-label={isOpen ? "Close menu" : "Open menu"}
-          aria-expanded={isOpen}
-          aria-controls="site-navigation-menu"
-          className="flex h-11 w-11 items-center justify-center border-2 border-[#240B36] bg-[#ffd447] shadow-[3px_3px_0_#240B36] md:hidden"
-          onClick={() => setIsOpen((current) => !current)}
-        >
-          <span className="grid gap-1.5" aria-hidden="true">
-            <span className="block h-0.5 w-5 bg-[#240B36]" />
-            <span className="block h-0.5 w-5 bg-[#240B36]" />
-            <span className="block h-0.5 w-5 bg-[#240B36]" />
-          </span>
-        </button>
+        <div className="flex shrink-0 items-center gap-2 md:hidden">
+          <div
+            role="group"
+            aria-label={labels.languageLabel}
+            className="flex shrink-0 items-center border-2 border-[#240B36] bg-[#ffd447] text-xs font-semibold uppercase leading-none"
+          >
+            {locales.map((item) => (
+              <Link
+                key={item}
+                href={swapLocale(pathname, item)}
+                aria-current={item === locale ? "page" : undefined}
+                aria-label={localeLabels[item]}
+                className={`flex h-11 min-w-11 items-center justify-center px-1.5 ${item === locale ? "underline" : ""}`}
+                onClick={() => setIsOpen(false)}
+              >
+                <span className="min-[400px]:hidden">{item.toUpperCase()}</span>
+                <span className="hidden min-[400px]:inline">{localeLabels[item]}</span>
+              </Link>
+            ))}
+          </div>
+          <button
+            type="button"
+            aria-label={isOpen ? "Close menu" : "Open menu"}
+            aria-expanded={isOpen}
+            aria-controls="site-navigation-menu"
+            className="flex h-11 w-11 items-center justify-center border-2 border-[#240B36] bg-[#ffd447] shadow-[3px_3px_0_#240B36]"
+            onClick={() => setIsOpen((current) => !current)}
+          >
+            <span className="grid gap-1.5" aria-hidden="true">
+              <span className="block h-0.5 w-5 bg-[#240B36]" />
+              <span className="block h-0.5 w-5 bg-[#240B36]" />
+              <span className="block h-0.5 w-5 bg-[#240B36]" />
+            </span>
+          </button>
+        </div>
         <div
           id="site-navigation-menu"
           className={`w-full flex-col gap-2 border-t-2 border-[#240B36] pt-3 text-base md:flex md:w-auto md:flex-row md:flex-wrap md:items-center md:gap-6 md:border-t-0 md:pt-0 md:text-sm lg:gap-8 ${
@@ -103,7 +124,7 @@ export function SiteHeader({locale, labels, navigationItems}: SiteHeaderProps) {
           </Link>
           <div
             aria-label={labels.languageLabel}
-            className="mt-2 flex w-fit items-center gap-2 border-2 border-[#240B36] bg-[#ffd447] px-3 py-2 text-xs font-semibold uppercase leading-[0.9] md:mt-0 md:px-2 md:py-1"
+            className="hidden w-fit items-center gap-2 border-2 border-[#240B36] bg-[#ffd447] px-2 py-1 text-xs font-semibold uppercase leading-[0.9] md:flex"
           >
             {locales.map((item) => (
               <Link
