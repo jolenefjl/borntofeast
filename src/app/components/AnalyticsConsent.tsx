@@ -4,7 +4,7 @@ import {useEffect, useState, useSyncExternalStore} from "react";
 
 import type {Locale} from "@/i18n/config";
 
-const containerId = "GTM-WRG55BCV";
+const measurementId = "G-QX6RH6L9P4";
 const consentKey = "borntofeast-analytics-consent";
 type Consent = "accepted" | "declined" | null;
 let sessionConsent: Consent = null;
@@ -51,21 +51,33 @@ export function AnalyticsConsent({locale}: {locale: Locale}) {
   const copy = labels[locale];
 
   useEffect(() => {
-    const existingTag = document.getElementById("borntofeast-tag-manager");
+    const existingTag = document.getElementById("borntofeast-google-analytics");
     if (consent !== "accepted") {
       if (existingTag) window.location.reload();
       return;
     }
     if (existingTag) return;
 
-    const browser = window as Window & {dataLayer?: Record<string, unknown>[]};
-    browser.dataLayer ??= [];
-    browser.dataLayer.push({"gtm.start": Date.now(), event: "gtm.js"});
+    const browser = window as Window & {dataLayer?: unknown[]};
+    const dataLayer = (browser.dataLayer ??= []);
+    function gtag(...command: unknown[]): void;
+    function gtag() {
+      // eslint-disable-next-line prefer-rest-params -- The Google tag queues an arguments object.
+      dataLayer.push(arguments);
+    }
+    gtag("consent", "default", {
+      analytics_storage: "granted",
+      ad_storage: "denied",
+      ad_user_data: "denied",
+      ad_personalization: "denied",
+    });
+    gtag("js", new Date());
+    gtag("config", measurementId, {allow_google_signals: false});
 
     const script = document.createElement("script");
-    script.id = "borntofeast-tag-manager";
+    script.id = "borntofeast-google-analytics";
     script.async = true;
-    script.src = "https://www.googletagmanager.com/gtm.js?id=" + containerId;
+    script.src = "https://www.googletagmanager.com/gtag/js?id=" + measurementId;
     document.head.appendChild(script);
   }, [consent]);
 
