@@ -450,7 +450,7 @@ export default async function Home({
         className="bg-[#fff3c7] px-4 py-14 sm:px-8 sm:py-28 lg:py-32"
       >
         <div className="mx-auto max-w-7xl">
-          <div className="mb-6 flex flex-col justify-between gap-4 border-b-4 border-[#240B36] pb-5 sm:mb-8 md:flex-row md:items-end">
+          <div className="mb-6 border-b-4 border-[#240B36] pb-5 sm:mb-8">
             <div>
               {hasText(recipesEyebrow) ? (
                 <p className="text-sm font-medium uppercase leading-[0.9] text-[#c7391f]">
@@ -463,12 +463,6 @@ export default async function Home({
                 </h2>
               ) : null}
             </div>
-            <Link
-              href={localizedPath(locale, "/recipes")}
-              className="inline-flex min-h-11 w-fit items-center border-2 border-[#240B36] bg-[#ffd447] px-4 py-3 text-sm font-medium leading-[0.9] shadow-[4px_4px_0_#240B36]"
-            >
-              {dictionary.homepage.recipesCtaLabel}
-            </Link>
           </div>
 
           <div className="grid gap-6 lg:grid-cols-3">
@@ -550,6 +544,15 @@ export default async function Home({
               </Link>
               );
             })}
+          </div>
+
+          <div className="mt-8 flex justify-center sm:mt-10">
+            <Link
+              href={localizedPath(locale, "/recipes")}
+              className="inline-flex min-h-11 w-fit items-center border-2 border-[#240B36] bg-[#ffd447] px-4 py-3 text-sm font-medium leading-[0.9] shadow-[4px_4px_0_#240B36]"
+            >
+              {dictionary.homepage.recipesCtaLabel}
+            </Link>
           </div>
         </div>
       </section>
