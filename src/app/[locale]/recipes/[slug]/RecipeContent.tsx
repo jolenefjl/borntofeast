@@ -421,6 +421,44 @@ function TikTokEmbed({
   );
 }
 
+function InstagramEmbed({src, title}: {src: string; title: string}) {
+  const frame = useRef<HTMLIFrameElement>(null);
+  const [height, setHeight] = useState(840);
+
+  useEffect(() => {
+    function resize(event: MessageEvent) {
+      if (event.origin !== "https://www.instagram.com" || !frame.current ||
+          event.source !== frame.current.contentWindow) return;
+
+      try {
+        const message = typeof event.data === "string" ? JSON.parse(event.data) : event.data;
+        const size = message?.details?.height;
+        if (message?.type === "MEASURE" && Number.isFinite(size) && size >= 150 && size <= 3000) {
+          setHeight(Math.ceil(size) + 2);
+        }
+      } catch {
+        // Ignore unrelated messages from the embed.
+      }
+    }
+    window.addEventListener("message", resize);
+    return () => window.removeEventListener("message", resize);
+  }, []);
+
+  return (
+    <iframe
+      ref={frame}
+      src={src}
+      title={title}
+      height={height}
+      scrolling="no"
+      loading="lazy"
+      allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+      allowFullScreen
+      className="mx-auto block w-full max-w-[480px] rounded-lg border-0 bg-white"
+    />
+  );
+}
+
 function RecipeVideo({url, fallbackUrl, heading, watchLabel}: {
   fallbackUrl?: string;
   url: string;
@@ -459,13 +497,10 @@ function RecipeVideo({url, fallbackUrl, heading, watchLabel}: {
         {heading}
       </h2>
       {instagramPost ? (
-        <iframe
+        <InstagramEmbed
+          key={source.pathname}
           src={`https://www.instagram.com/${instagramPost[1] === "reels" ? "reel" : instagramPost[1]}/${instagramPost[2]}/embed/`}
           title={watchLabel}
-          loading="lazy"
-          allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
-          allowFullScreen
-          className="mx-auto block h-[680px] w-full max-w-[400px]"
         />
       ) : youtubeId && /^[\w-]{11}$/.test(youtubeId) ? (
         <iframe
