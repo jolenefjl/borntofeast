@@ -68,6 +68,7 @@ type RecipeContentProps = {
   lifeStory?: PortableBlock[];
   guidanceCards?: GuidanceCard[];
   gallery: GalleryImage[];
+  uploadedVideoUrl?: string;
   videoUrl?: string;
 };
 
@@ -420,11 +421,16 @@ function TikTokEmbed({
   );
 }
 
-function RecipeVideo({url, heading, watchLabel}: {
+function RecipeVideo({url, fallbackUrl, heading, watchLabel}: {
+  fallbackUrl?: string;
   url: string;
   heading: string;
   watchLabel: string;
 }) {
+  const [failed, setFailed] = useState(false);
+  if (failed && fallbackUrl) {
+    return <RecipeVideo url={fallbackUrl} heading={heading} watchLabel={watchLabel} />;
+  }
   let source: URL;
   try {
     source = new URL(url);
@@ -436,8 +442,8 @@ function RecipeVideo({url, heading, watchLabel}: {
   }
 
   const host = source.hostname.replace(/^www\./, "");
-  const instagramPost = host === "instagram.com"
-    ? source.pathname.match(/^\/(p|reel|reels|tv)\/([\w-]+)\/?$/)
+  const instagramPost = /^(?:m\.)?instagram\.com$/.test(host)
+    ? source.pathname.match(/^\/(?:[\w.]+\/)?(p|reel|reels|tv)\/([\w-]+)(?:\/embed)?\/?$/)
     : null;
   const youtubeId = host === "youtu.be"
     ? source.pathname.split("/")[1]
@@ -457,8 +463,9 @@ function RecipeVideo({url, heading, watchLabel}: {
           src={`https://www.instagram.com/${instagramPost[1] === "reels" ? "reel" : instagramPost[1]}/${instagramPost[2]}/embed/`}
           title={watchLabel}
           loading="lazy"
+          allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
           allowFullScreen
-          className="mx-auto block h-[580px] w-full max-w-[400px]"
+          className="mx-auto block h-[680px] w-full max-w-[400px]"
         />
       ) : youtubeId && /^[\w-]{11}$/.test(youtubeId) ? (
         <iframe
@@ -471,11 +478,21 @@ function RecipeVideo({url, heading, watchLabel}: {
       ) : isTikTokVideo ? (
         <TikTokEmbed key={source.href} url={source.href} watchLabel={watchLabel} />
       ) : isVideoFile ? (
-        <video src={source.href} controls playsInline preload="metadata" aria-label={watchLabel} className="w-full" />
+        <video
+          src={source.href}
+          controls
+          playsInline
+          preload="metadata"
+          onError={() => setFailed(true)}
+          aria-label={watchLabel}
+          className="mx-auto max-h-[80svh] w-full bg-black object-contain"
+        />
       ) : null}
-      <a href={source.href} className="mt-3 inline-block font-medium underline">
-        {watchLabel}
-      </a>
+      {!instagramPost && (!isVideoFile || failed) && (
+        <a href={source.href} className="mt-3 inline-block font-medium underline">
+          {watchLabel}
+        </a>
+      )}
     </section>
   );
 }
@@ -491,6 +508,7 @@ export function RecipeContent({
   lifeStory,
   guidanceCards,
   gallery,
+  uploadedVideoUrl,
   videoUrl,
 }: RecipeContentProps) {
   const [servings, setServings] = useState(baseServings);
@@ -654,8 +672,14 @@ export function RecipeContent({
             </section>
           ) : null}
 
-          {videoUrl ? (
-            <RecipeVideo url={videoUrl} heading={dictionary.video} watchLabel={dictionary.watchRecipeVideo} />
+          {uploadedVideoUrl || videoUrl ? (
+            <RecipeVideo
+              key={uploadedVideoUrl || videoUrl}
+              url={uploadedVideoUrl || videoUrl || ""}
+              fallbackUrl={uploadedVideoUrl ? videoUrl : undefined}
+              heading={dictionary.video}
+              watchLabel={dictionary.watchRecipeVideo}
+            />
           ) : null}
         </div>
       </div>

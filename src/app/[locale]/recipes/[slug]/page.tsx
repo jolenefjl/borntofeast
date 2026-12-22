@@ -108,6 +108,7 @@ type Recipe = {
     body?: LocalizedValue<PortableBlock[]>;
   }[];
   videoUrl?: string;
+  uploadedVideoUrl?: string;
 };
 
 const recipeQuery = `*[_type == "recipe" && (
@@ -144,6 +145,7 @@ const recipeQuery = `*[_type == "recipe" && (
       }
     }
   },
+  "uploadedVideoUrl": recipeVideo.asset->url,
   "videoUrl": tiktokUrl
 }`;
 
@@ -475,6 +477,7 @@ export default async function RecipePage({params}: RecipePageProps) {
         lifeStory={normalizedRecipe.lifeStory}
         guidanceCards={normalizedRecipe.guidanceCards}
         gallery={gallery}
+        uploadedVideoUrl={normalizedRecipe.uploadedVideoUrl}
         videoUrl={normalizedRecipe.videoUrl}
       />
       <script

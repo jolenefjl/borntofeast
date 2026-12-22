@@ -463,9 +463,16 @@ export const recipeType = defineType({
       ],
     }),
     defineField({
+      name: "recipeVideo",
+      title: "Recipe video (MP4)",
+      type: "file",
+      options: {accept: "video/mp4"},
+      description: "Upload your original MP4 for playback on Born to Feast. Use H.264 video with AAC audio. This takes priority over the Video URL.",
+    }),
+    defineField({
       name: "tiktokUrl",
       title: "Video URL",
-      description: "Paste a link to the recipe video, such as an Instagram Reel, TikTok, or YouTube video.",
+      description: "Paste a direct MP4, Instagram Reel, TikTok or YouTube link. Instagram may require visitors to open its app. Upload an MP4 above for reliable on-page playback.",
       type: "url",
       validation: (rule) => rule.uri({scheme: ["http", "https"]}),
     }),
