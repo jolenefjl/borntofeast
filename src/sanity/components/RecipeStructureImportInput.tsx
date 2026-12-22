@@ -49,6 +49,7 @@ type ExistingIngredientGroup = {
 type ExistingMethodStep = {
   _key?: string;
   _type?: "methodStep";
+  heading?: {en?: string; no?: string};
   content?: unknown[] | {en?: unknown[]; no?: unknown[]};
 };
 
@@ -165,6 +166,7 @@ function mergeMethodSteps(
     return {
       _key: existingStep?._key || step._key,
       _type: "methodStep" as const,
+      heading: {...existingStep?.heading, [locale]: step.heading?.[locale] || ""},
       content: {
         ...(Array.isArray(existingStep?.content)
           ? {en: existingStep.content}
@@ -247,7 +249,8 @@ export function RecipeStructureImportInput(
 
     const incomingSteps = localizedParsed.methodSteps;
     const otherLocale = locale === "en" ? "no" : "en";
-    if (incomingSteps?.length && existingMethodSteps?.slice(incomingSteps.length).some(({content}) =>
+    if (incomingSteps?.length && existingMethodSteps?.slice(incomingSteps.length).some(({content, heading}) =>
+      heading?.[otherLocale] ||
       hasItems(Array.isArray(content) ? (otherLocale === "en" ? content : undefined) : content?.[otherLocale]),
     )) {
       setMessage("This paste has fewer steps than the existing translation. Match the step order and count before importing so translated steps are kept.");
@@ -324,7 +327,7 @@ export function RecipeStructureImportInput(
   return (
     <div style={{display: "grid", gap: 12}}>
       {methodOnly ? (
-        <p style={{margin: 0}}>Paste numbered steps, bullets, one step per line, or paragraphs separated by a blank line.</p>
+        <p style={{margin: 0}}>Paste numbered steps, bullets, one step per line, or paragraphs. For a heading, type 1. Prepare the sauce, leave a blank line, then paste the instructions.</p>
       ) : (
         <div
           style={{
@@ -350,7 +353,7 @@ export function RecipeStructureImportInput(
               <code> 2 fedd hvitløk</code>
             </li>
             <li>
-              Start method steps as numbered lines, bullets, or clearly separated paragraphs.
+              For a step heading, leave a blank line between the numbered heading and its instructions.
             </li>
             <li>
               Import English and Norwegian separately using the matching button below.
@@ -481,6 +484,7 @@ export function RecipeStructureImportInput(
           <ol style={{margin: 0, paddingLeft: 24}}>
             {parsed.methodSteps.map((step) => (
               <li key={step._key}>
+                {step.heading?.[previewLocale] && <strong style={{display: "block"}}>{step.heading[previewLocale]}</strong>}
                 {step.content[previewLocale]?.[0]?.children[0]?.text}
               </li>
             ))}

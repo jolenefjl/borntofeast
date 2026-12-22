@@ -85,6 +85,7 @@ type Recipe = {
   }[];
   methodSteps?: {
     _key: string;
+    heading?: LocalizedValue<string>;
     content?: LocalizedValue<PortableBlock[]>;
   }[];
   tipsAndNotes?: LocalizedValue<PortableBlock[]>;
@@ -188,6 +189,7 @@ function normalizeRecipe(recipe: Recipe, locale: Locale) {
   const methodSteps = recipe.methodSteps
     ?.map((step) => ({
       _key: step._key,
+      heading: resolveLocalized<string>(step.heading, locale)?.trim() || undefined,
       content: resolveLocalized<PortableBlock[]>(step.content, locale, []),
     }))
     .filter((step) => step.content?.length);
@@ -383,6 +385,7 @@ export default async function RecipePage({params}: RecipePageProps) {
     ),
     recipeInstructions: normalizedRecipe.methodSteps?.map((step, index) => ({
       "@type": "HowToStep",
+      name: step.heading,
       position: index + 1,
       text: plainTextFromBlocks(step.content),
     })),

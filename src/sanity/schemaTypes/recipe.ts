@@ -368,6 +368,9 @@ export const recipeType = defineType({
           title: "Method step",
           type: "object",
           fields: [
+            localizedStringField("heading", "Step heading (optional)", {
+              description: "For example, Prepare the sauce. Step numbers are added automatically.",
+            }),
             localizedRichTextField("content", "Step text (English + Norwegian)", {
               description:
                 "Open this field to enter English step text and Norwegian step text.",
@@ -376,9 +379,10 @@ export const recipeType = defineType({
           ],
           preview: {
             select: {
+              heading: "heading",
               blocks: "content",
             },
-            prepare({blocks}) {
+            prepare({heading, blocks}) {
               const englishBlocks =
                 blocks && !Array.isArray(blocks) ? blocks.en : blocks;
               const norwegianBlocks =
@@ -387,7 +391,7 @@ export const recipeType = defineType({
               const hasNorwegian = Boolean(plainTextFromBlocks(norwegianBlocks));
 
               return {
-                title: title || "Method step",
+                title: heading?.en || heading?.no || title || "Method step",
                 subtitle: hasNorwegian ? "Norwegian added" : "Norwegian missing",
               };
             },

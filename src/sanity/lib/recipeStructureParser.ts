@@ -39,6 +39,7 @@ export type ParsedIngredientGroup = {
 export type ParsedMethodStep = {
   _key: string;
   _type: "methodStep";
+  heading?: LocalizedString;
   content: {
     en?: PortableTextBlock[];
     no?: PortableTextBlock[];
@@ -433,11 +434,25 @@ function parseMethodSteps(
   const oneStepPerLine = methodOnly &&
     !lines.some(startsLikeStep) &&
     !lines.some((line) => !line.trim());
+  const headings = new Map<number, string>();
   const steps: string[] = [];
   let current = "";
 
-  for (const line of lines) {
-    const trimmed = line.trim();
+  for (let i = 0; i < lines.length; i++) {
+    const trimmed = lines[i].trim();
+
+    // A numbered title followed by a blank line and unnumbered instructions.
+    if (/^\d+[.)]\s+/.test(trimmed) && !lines[i + 1]?.trim()) {
+      let body = i + 1;
+      while (body < lines.length && !lines[body].trim()) body++;
+      if (body < lines.length && !startsLikeStep(lines[body])) {
+        if (current) steps.push(current.trim());
+        headings.set(steps.length, normalizeLine(trimmed));
+        current = normalizeLine(lines[body]);
+        i = body;
+        continue;
+      }
+    }
 
     if (!trimmed) {
       if (current) {
@@ -471,6 +486,7 @@ function parseMethodSteps(
     .map((step, index) => ({
       _key: key("method-step", index),
       _type: "methodStep" as const,
+      ...(headings.has(index) ? {heading: {[locale]: headings.get(index)}} : {}),
       content: {
         [locale]: [blockFromText(step, index)],
       },

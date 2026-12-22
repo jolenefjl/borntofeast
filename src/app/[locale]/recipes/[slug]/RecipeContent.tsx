@@ -29,6 +29,7 @@ type IngredientGroup = {
 };
 
 type MethodStep = {
+  heading?: string;
   _key: string;
   content?: PortableBlock[];
 };
@@ -563,10 +564,15 @@ export function RecipeContent({
                   <span className="flex h-7 w-7 items-center justify-center border-2 border-[#240B36] bg-[#c7391f] text-sm font-black text-[#fff3c7]">
                     {index + 1}
                   </span>
-                  <RichText
-                    value={step.content}
-                    className="min-w-0 max-w-prose space-y-3 text-base font-normal leading-[1.65rem] sm:text-lg sm:leading-[1.8rem]"
-                  />
+                  <div className="min-w-0">
+                    {step.heading && (
+                      <h3 className="mb-2 text-xl font-black leading-7">{step.heading}</h3>
+                    )}
+                    <RichText
+                      value={step.content}
+                      className="max-w-prose space-y-3 text-base font-normal leading-[1.65rem] sm:text-lg sm:leading-[1.8rem]"
+                    />
+                  </div>
                 </li>
               ))}
             </ol>
