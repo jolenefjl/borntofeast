@@ -1,5 +1,7 @@
 "use client";
 
+import {groupMethodSteps} from "@/sanity/lib/methodSections";
+
 import Image from "next/image";
 import {useCallback, useEffect, useMemo, useRef, useState} from "react";
 
@@ -555,27 +557,30 @@ export function RecipeContent({
                 {dictionary.method}
               </h2>
             </div>
-            <ol className="bg-white p-4 shadow-[5px_5px_0_#240B36] sm:p-6 sm:shadow-[8px_8px_0_#240B36]">
-              {methodSteps?.map((step, index) => (
-                <li
-                  key={step._key}
-                  className="grid gap-3 py-5 first:pt-0 last:pb-0 sm:gap-4 sm:py-6 md:grid-cols-[2rem_1fr]"
-                >
-                  <span className="flex h-7 w-7 items-center justify-center border-2 border-[#240B36] bg-[#c7391f] text-sm font-black text-[#fff3c7]">
-                    {index + 1}
-                  </span>
-                  <div className="min-w-0">
-                    {step.heading && (
-                      <h3 className="mb-2 text-xl font-black leading-7">{step.heading}</h3>
-                    )}
-                    <RichText
-                      value={step.content}
-                      className="max-w-prose space-y-3 text-base font-normal leading-[1.65rem] sm:text-lg sm:leading-[1.8rem]"
-                    />
-                  </div>
-                </li>
+            <div className="divide-y-2 divide-[#240B36]/15 bg-white p-4 shadow-[5px_5px_0_#240B36] sm:p-6 sm:shadow-[8px_8px_0_#240B36]">
+              {groupMethodSteps(methodSteps, step => step.heading).map(({heading, start, steps}) => (
+                <div key={steps[0]._key} className="py-7 first:pt-0 last:pb-0">
+                  {heading && (
+                    <h3 className="mb-5 text-xl font-black leading-tight sm:text-2xl">
+                      {heading}
+                    </h3>
+                  )}
+                  <ol start={start} aria-label={heading} className="space-y-6">
+                    {steps.map((step, index) => (
+                      <li key={step._key} className="grid grid-cols-[1.75rem_minmax(0,1fr)] gap-3 sm:gap-5">
+                        <span className="flex h-7 w-7 items-center justify-center border-2 border-[#240B36] bg-[#c7391f] text-sm font-black text-[#fff3c7]">
+                          {start + index}
+                        </span>
+                        <RichText
+                          value={step.content}
+                          className="max-w-prose space-y-3 text-base font-normal leading-[1.65rem] sm:text-lg sm:leading-[1.8rem]"
+                        />
+                      </li>
+                    ))}
+                  </ol>
+                </div>
               ))}
-            </ol>
+            </div>
           </section>
 
           {guidanceCards?.length ? (

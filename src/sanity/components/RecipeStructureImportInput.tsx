@@ -1,5 +1,7 @@
 "use client";
 
+import {groupMethodSteps} from "@/sanity/lib/methodSections";
+
 import {useMemo, useState} from "react";
 import {
   PatchEvent,
@@ -327,7 +329,7 @@ export function RecipeStructureImportInput(
   return (
     <div style={{display: "grid", gap: 12}}>
       {methodOnly ? (
-        <p style={{margin: 0}}>Paste numbered steps, bullets, one step per line, or paragraphs. For a heading, type 1. Prepare the sauce, leave a blank line, then paste the instructions.</p>
+        <p style={{margin: 0}}>Paste numbered steps, bullets, one step per line, or paragraphs. For a section, type 1. Prepare the sauce, leave a blank line, then paste the first instruction. Separate additional steps with blank lines until the next heading.</p>
       ) : (
         <div
           style={{
@@ -353,7 +355,7 @@ export function RecipeStructureImportInput(
               <code> 2 fedd hvitløk</code>
             </li>
             <li>
-              For a step heading, leave a blank line between the numbered heading and its instructions.
+              For a section heading, leave a blank line between the numbered heading and its instructions.
             </li>
             <li>
               Import English and Norwegian separately using the matching button below.
@@ -481,14 +483,16 @@ export function RecipeStructureImportInput(
         ) : null}
 
         {parsed.methodSteps?.length ? (
-          <ol style={{margin: 0, paddingLeft: 24}}>
-            {parsed.methodSteps.map((step) => (
-              <li key={step._key}>
-                {step.heading?.[previewLocale] && <strong style={{display: "block"}}>{step.heading[previewLocale]}</strong>}
-                {step.content[previewLocale]?.[0]?.children[0]?.text}
-              </li>
-            ))}
-          </ol>
+          groupMethodSteps(parsed.methodSteps, step => step.heading?.[previewLocale]).map(({heading, start, steps}) => (
+            <div key={steps[0]._key}>
+              {heading && <strong>{heading}</strong>}
+              <ol start={start} style={{margin: 0, paddingLeft: 24}}>
+                {steps.map(step => (
+                  <li key={step._key}>{step.content[previewLocale]?.[0]?.children[0]?.text}</li>
+                ))}
+              </ol>
+            </div>
+          ))
         ) : null}
         <small>
           {methodOnly

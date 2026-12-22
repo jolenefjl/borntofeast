@@ -368,8 +368,8 @@ export const recipeType = defineType({
           title: "Method step",
           type: "object",
           fields: [
-            localizedStringField("heading", "Step heading (optional)", {
-              description: "For example, Prepare the sauce. Step numbers are added automatically.",
+            localizedStringField("heading", "Section heading (optional)", {
+              description: "Enter a heading on the first step of a section. Leave it blank on following steps until a new section begins.",
             }),
             localizedRichTextField("content", "Step text (English + Norwegian)", {
               description:

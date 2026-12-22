@@ -1,3 +1,4 @@
+import {groupMethodSteps} from "@/sanity/lib/methodSections";
 import Image from "next/image";
 import type {Metadata} from "next";
 import {notFound} from "next/navigation";
@@ -383,12 +384,17 @@ export default async function RecipePage({params}: RecipePageProps) {
     recipeIngredient: displayIngredients.map((ingredient) =>
       [ingredient.quantity, ingredient.unit, ingredient.name].filter(Boolean).join(" "),
     ),
-    recipeInstructions: normalizedRecipe.methodSteps?.map((step, index) => ({
-      "@type": "HowToStep",
-      name: step.heading,
-      position: index + 1,
-      text: plainTextFromBlocks(step.content),
-    })),
+    recipeInstructions: groupMethodSteps(normalizedRecipe.methodSteps, step => step.heading)
+      .flatMap(({heading, start, steps}): Record<string, unknown>[] => {
+        const instructions = steps.map((step, index) => ({
+          "@type": "HowToStep",
+          position: start + index,
+          text: plainTextFromBlocks(step.content),
+        }));
+        return heading
+          ? [{"@type": "HowToSection", name: heading, itemListElement: instructions}]
+          : instructions;
+      }),
   };
 
   await recordPageLoad("/" + locale + "/recipes/" + encodeURIComponent(slug));
