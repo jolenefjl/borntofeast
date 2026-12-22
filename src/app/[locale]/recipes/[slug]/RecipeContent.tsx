@@ -517,7 +517,7 @@ export function RecipeContent({
   return (
     <section className="bg-[#fff3c7] px-4 py-10 sm:px-8 sm:py-14">
       <div className="mx-auto grid max-w-7xl gap-7 lg:grid-cols-[0.85fr_1.15fr]">
-        <aside className="h-fit min-w-0 border-4 border-[#240B36] bg-[#f77f1f] p-4 shadow-[6px_6px_0_#240B36] sm:p-5 sm:shadow-[8px_8px_0_#240B36] lg:sticky lg:top-28">
+        <aside className="h-fit min-w-0 border-4 border-[#240B36] bg-[#f77f1f] p-4 shadow-[6px_6px_0_#240B36] sm:p-5 sm:shadow-[8px_8px_0_#240B36]">
           <div className="mb-5 grid gap-3 sm:flex sm:flex-wrap">
             <button className="min-h-11 border-2 border-[#240B36] bg-[#ffd447] px-4 py-3 text-sm font-medium uppercase leading-[0.9] shadow-[4px_4px_0_#240B36]">
               {dictionary.printRecipe}
