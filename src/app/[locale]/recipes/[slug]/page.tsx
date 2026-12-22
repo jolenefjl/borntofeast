@@ -402,7 +402,7 @@ export default async function RecipePage({params}: RecipePageProps) {
   await recordPageLoad("/" + locale + "/recipes/" + encodeURIComponent(slug));
 
   return (
-    <main className="min-h-screen overflow-x-hidden bg-[#fff3c7] text-[#240B36]">
+    <main className="min-h-screen overflow-x-hidden md:overflow-x-clip bg-[#fff3c7] text-[#240B36]">
       <SiteHeader
         locale={locale}
         labels={dictionary.nav}
